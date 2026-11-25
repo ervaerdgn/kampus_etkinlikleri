@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { formatDate, parseDate } from "../utils/date.js";
 
 const eventSchema = new mongoose.Schema({
   title: { type: String, required: true,
@@ -11,6 +12,6 @@ const eventSchema = new mongoose.Schema({
   location: { type: String, trim: true, default: "" },
   description: { type: String, trim: true,
     maxlength: 500, default: "" },
-}, { timestamps: true });
+}, { timestamps: true, toJSON: { getters: true }, id: false });
 
 export const Event = mongoose.model("Event", eventSchema);
