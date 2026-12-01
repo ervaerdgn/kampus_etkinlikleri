@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { useEvents } from "../context/EventsContext";
 import Header from "../components/layout/Header";
@@ -7,44 +6,58 @@ import Navigation from "../components/layout/Navigation";
 function AdminPage() {
   const { events, deleteEvent } = useEvents();
 
+  function handleDelete(id: string, title: string) {
+    if (window.confirm(`"${title}" silinsin mi?`)) {
+      deleteEvent(id);
+    }
+  }
+
   return (
     <>
       <div className="ust-alan">
-        <Header title="Etkinlik Yönetimi" subtitle="Mevcut etkinlikleri düzenleyin veya yeni etkinlik ekleyin." />
+        <Header
+          title="Etkinlik Yönetimi"
+          subtitle="Mevcut etkinlikleri düzenleyin veya yeni etkinlik ekleyin."
+        />
         <Navigation />
       </div>
 
-      <div style={{ padding: "1.5rem" }}>
+      <div className="yonetim-alani">
         <div style={{ marginBottom: "1rem" }}>
-          <Link className="buton" to="/admin/new">+ Yeni etkinlik</Link>
+          <Link className="buton" to="/admin/new">
+            + Yeni etkinlik
+          </Link>
         </div>
 
-        <table style={{ width: "100%", borderCollapse: "collapse", background: "white", border: "1px solid var(--renk-kenar)", borderRadius: "var(--kose)" }}>
+        <table className="tablo">
           <thead>
-            <tr style={{ background: "var(--renk-ana)", color: "white", textAlign: "left" }}>
-              <th style={{ padding: "0.75rem" }}>Etkinlik</th>
-              <th style={{ padding: "0.75rem" }}>Tarih</th>
-              <th style={{ padding: "0.75rem" }}>Kategori</th>
-              <th style={{ padding: "0.75rem" }}>İşlemler</th>
+            <tr>
+              <th>Etkinlik</th>
+              <th>Tarih</th>
+              <th>Kategori</th>
+              <th>İşlemler</th>
             </tr>
           </thead>
           <tbody>
             {events.map((event) => (
-              <tr key={event.id} style={{ borderBottom: "1px solid var(--renk-kenar)" }}>
-                <td style={{ padding: "0.75rem", fontWeight: "bold" }}>{event.title}</td>
-                <td style={{ padding: "0.75rem" }}>{event.date}</td>
-                <td style={{ padding: "0.75rem" }}>{event.category}</td>
-                <td style={{ padding: "0.75rem", display: "flex", gap: "0.5rem" }}>
-                  <Link 
-                    to={`/admin/${event.id}/edit`} 
-                    className="buton" 
-                    style={{ padding: "0.4rem 0.8rem", fontSize: "0.9rem", textDecoration: "none" }}
+              <tr key={event.id}>
+                <td data-baslik="Etkinlik" style={{ fontWeight: "bold" }}>
+                  {event.title}
+                </td>
+                <td data-baslik="Tarih">{event.date}</td>
+                <td data-baslik="Kategori">{event.category}</td>
+                <td className="islemler" data-baslik="İşlemler">
+                  <Link
+                    to={`/admin/${event.id}/edit`}
+                    className="buton"
+                    style={{ textDecoration: "none" }}
                   >
                     Düzenle
                   </Link>
-                  <button 
-                    onClick={() => deleteEvent(event.id)} 
-                    style={{ background: "crimson", padding: "0.4rem 0.8rem", fontSize: "0.9rem", border: "0", color: "white", borderRadius: "var(--kose)", cursor: "pointer" }}
+                  <button
+                    type="button"
+                    className="buton buton-sil"
+                    onClick={() => handleDelete(event.id, event.title)}
                   >
                     Sil
                   </button>
