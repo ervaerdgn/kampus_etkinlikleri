@@ -1,4 +1,4 @@
-# 🎓 Kampüs Etkinlikleri Yönetim ve Takip Sistemi (Vize Projesi)
+# 🎓 Kampüs Etkinlikleri Yönetim ve Takip Sistemi 
 
 Fakültedeki seminer, atölye, söyleşi ve yarışmaları tek bir yerden takip etmeyi, filtrelemeyi ve yönetmeyi sağlayan **React & TypeScript** tabanlı modern bir Tek Sayfalı Uygulama (SPA). Bu proje, Süleyman Demirel Üniversitesi Bilgisayar Mühendisliği Web Teknolojileri vize gereksinimleri kapsamında geliştirilmiştir.
 
