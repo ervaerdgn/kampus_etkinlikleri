@@ -1,41 +1,60 @@
-# Kampüs Etkinlik API
+# Campus Events API
 
-Express ve MongoDB ile yazılmış, etkinlikleri JSON olarak veren REST API.
+A REST API built with Express, MongoDB (Mongoose), and JWT authentication to manage campus events in JSON format.
 
-## Çalıştırma
+## Getting Started
 
-```
+```bash
 npm install
 npm run seed
 npm run dev
 ```
 
-API http://localhost:3000 adresinde çalışır.
+The API runs at `http://localhost:3000`.
 
-## Ortam değişkenleri
+## Environment Variables
 
-| Değişken | Açıklama |
-|----------|----------|
-| PORT | Sunucunun portu (varsayılan 3000) |
-| MONGODB_URI | MongoDB bağlantı adresi |
+| Variable | Description |
+|----------|-------------|
+| `PORT` | Server port (default: `3000`) |
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret key used to sign JWT tokens (required) |
+| `JWT_EXPIRES_IN` | Token expiration duration (e.g., `1h`) |
 
-`.env.example` dosyasını `.env` olarak kopyala ve kendi MongoDB adresini yaz. Gerçek adresi repoya koyma.
+Copy `.env.example` to `.env` and fill in your own values. Never commit your real MongoDB URI or `JWT_SECRET` to the repository.
 
-## REST sözleşmesi
+## Authentication & Authorization
 
-| Method | Endpoint | Amaç | Başarılı | Hata | Durum |
-|--------|----------|------|----------|------|-------|
-| GET | /health | Sunucu durumu | 200 | - | çalışıyor |
-| GET | /events | Liste (?search= & ?category=) | 200 | - | çalışıyor |
-| GET | /events/upcoming | Yaklaşan etkinlikler, tarihe göre sıralı | 200 | - | çalışıyor |
-| GET | /events/:id | Tek etkinlik | 200 | 404 | çalışıyor |
-| POST | /events | Yeni etkinlik | 201 | 400 | çalışıyor |
-| PATCH | /events/:id | Güncelle | 200 | 400, 404 | çalışıyor |
-| DELETE | /events/:id | Sil | 204 | 404 | çalışıyor |
+* Protected endpoints require the `Authorization: Bearer <token>` header.
+* Passwords are hashed with `bcryptjs` before being stored; `passwordHash` is never returned in API responses.
+* Creating an event (`POST /events`) automatically assigns the authenticated user (`req.user.id`) as the `owner`.
+* Only the owner of an event can update (`PATCH`) or delete (`DELETE`) it; unauthorized attempts return `403 Forbidden`.
 
-Tarih her yerde "GG-AA-YYYY" biçimindedir, örneğin "15-10-2026".
+## REST API Contract
 
-## Hata biçimi
+### Auth
+
+| Method | Endpoint | Description | Auth | Success | Errors |
+|--------|----------|-------------|------|---------|--------|
+| POST | `/auth/register` | Register a new user | No | 201 | 400, 409 |
+| POST | `/auth/login` | Log in and receive a JWT token | No | 200 | 401 |
+| GET | `/auth/me` | Get the current authenticated user | Yes | 200 | 401 |
+
+### Events & Health
+
+| Method | Endpoint | Description | Auth | Success | Errors |
+|--------|----------|-------------|------|---------|--------|
+| GET | `/health` | Server health check | No | 200 | - |
+| GET | `/events` | List events (`?search=` & `?category=`) | No | 200 | - |
+| GET | `/events/upcoming` | Upcoming events sorted by date | No | 200 | - |
+| GET | `/events/:id` | Get a single event by ID | No | 200 | 404 |
+| POST | `/events` | Create a new event | Yes | 201 | 400, 401 |
+| PATCH | `/events/:id` | Update an event (owner only) | Yes | 200 | 400, 401, 403, 404 |
+| DELETE | `/events/:id` | Delete an event (owner only) | Yes | 204 | 401, 403, 404 |
+
+All dates use the `"DD-MM-YYYY"` format (e.g., `"15-10-2026"`).
+
+## Error Format
 
 ```json
 { "error": { "message": "Event not found" } }
