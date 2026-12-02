@@ -33,3 +33,29 @@ export async function register(req, res, next) {
     next(err);
   }
 }
+
+export async function login(req, res, next) {
+  try {
+    const { email, password } = req.body ?? {};
+    if (typeof email !== "string" || typeof password !== "string"
+      || !email || !password) {
+      return error(res, 400, "email and password are required");
+    }
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    if (!user) {
+      return error(res, 401, "Invalid email or password");
+    }
+    const ok = await bcrypt.compare(password, user.passwordHash);
+    if (!ok) {
+      return error(res, 401, "Invalid email or password");
+    }
+    const token = jwt.sign(
+      { sub: user._id.toString() },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN }
+    );
+    res.json({ token, user });
+  } catch (err) {
+    next(err);
+  }
+}
