@@ -1,29 +1,35 @@
-
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useEvents } from "../context/EventsContext";
-import EventDetail from "../components/events/EventDetail";
-import Header from "../components/layout/Header";
-import Navigation from "../components/layout/Navigation";
-import NotFoundPage from "./NotFoundPage";
+import { getEventById } from "../api/event-service";
+import { getErrorMessage, getStatus } from "../api/client";
+import type { CampusEvent } from "../types/campus-event";
 
-function EventDetailPage() {
+export default function EventDetailPage() {
   const { id } = useParams();
-  const { events } = useEvents();
-  const event = events.find((e) => e._id === id);
+  const [event, setEvent] = useState<CampusEvent | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!event) return <NotFoundPage />;
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    getEventById(id)
+      .then((data) => { if (!cancelled) setEvent(data); })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(getStatus(err) === 404
+          ? "Etkinlik bulunamadı."
+          : getErrorMessage(err));
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [id]);
 
-  return (
-    <>
-      <div className="ust-alan">
-        
-        <Header title={event.title} subtitle={`${event.category} · ${event.location}`} />
-        <Navigation />
-      </div>
-      <div style={{ padding: "1rem" }}>
-        <EventDetail event={event} />
-      </div>
-    </>
-  );
+  if (loading) return <p>Yükleniyor…</p>;
+  if (error) return <p role="alert">{error}</p>;
+  if (!event) return null;
+
+  return (/* mevcut detay tasarımın, event alanlarıyla */ <div />);
 }
-export default EventDetailPage;
