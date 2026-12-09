@@ -1,5 +1,8 @@
-import React, { createContext, useContext, useState } from 'react';
-import { events as initialEvents } from '../data/events';
+import React, {
+  createContext, useContext, useEffect, useState,
+} from 'react';
+import * as eventService from '../api/event-service';
+import { getErrorMessage } from '../api/client';
 import type { CampusEvent } from '../types/campus-event';
 
 export interface EventFormData {
@@ -14,6 +17,12 @@ export interface EventFormData {
 
 interface EventsContextValue {
   events: CampusEvent[];
+  loading: boolean;
+  error: string;
+  search: string;
+  category: string;
+  setSearch: (value: string) => void;
+  setCategory: (value: string) => void;
   addEvent: (data: EventFormData) => void;
   updateEvent: (id: string, data: EventFormData) => void;
   deleteEvent: (id: string) => void;
@@ -22,11 +31,36 @@ interface EventsContextValue {
 const EventsContext = createContext<EventsContextValue | null>(null);
 
 export function EventsProvider({ children }: { children: React.ReactNode }) {
-  const [events, setEvents] = useState<CampusEvent[]>(initialEvents);
+  const [events, setEvents] = useState<CampusEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
+
+  useEffect(() => {
+    let cancelled = false; 
+    setLoading(true);
+    setError('');
+    eventService
+      .getEvents({ search, category })
+      .then((data) => {
+        if (!cancelled) setEvents(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [search, category]); 
+
 
   function addEvent(data: EventFormData) {
     const newEvent = {
-      _id: "event-" + Date.now(),
+      _id: 'event-' + Date.now(),
       title: data.title,
       category: data.category,
       date: data.date,
@@ -35,7 +69,6 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
       description: data.description,
       capacity: Number(data.capacity) || 0,
     } as CampusEvent;
-
     setEvents((prev) => [newEvent, ...prev]);
   }
 
@@ -63,7 +96,12 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <EventsContext.Provider value={{ events, addEvent, updateEvent, deleteEvent }}>
+    <EventsContext.Provider
+      value={{
+        events, loading, error, search, category,
+        setSearch, setCategory, addEvent, updateEvent, deleteEvent,
+      }}
+    >
       {children}
     </EventsContext.Provider>
   );
@@ -71,6 +109,6 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
 
 export function useEvents() {
   const value = useContext(EventsContext);
-  if (value === null) throw new Error("Provider yok");
+  if (value === null) throw new Error('Provider yok');
   return value;
 }
