@@ -1,19 +1,40 @@
-https://kampus-etkinlikleri-git-main-erva2.vercel.app/
+# Campus Events: Frontend
 
-# Kampüs Etkinlikleri (Sprint 4: Vite, TypeScript, React)
+React + TypeScript client for the Campus Events API, built with Vite.
 
-## Dosyalar
-- `package.json`: proje adı, komutlar (dev, build) ve paket listesi.
-- `package-lock.json`: yüklenen paketlerin tam sürümleri.
-- `node_modules/`: indirilen paketler, GitHub'a gitmez.
-- `tsconfig*.json`: TypeScript ayarları.
-- `vite.config.ts`: Vite ayarları ve React eklentisi.
-- `index.html`: tek HTML sayfası, içinde boş `div#root` var.
-- `src/main.tsx`: React'i başlatır ve App'i root'a çizer.
-- `src/App.tsx`: uygulamanın ana bileşeni, 5 sayfanın hepsi burada.
-- `src/App.css`: Sprint 3'ten taşınan stiller.
-- `src/index.css`: tüm sayfaya genel stil, bu sprintte boş.
-- `src/types/campus-event.ts`: etkinlik tipi (CampusEvent, Category).
-- `src/data/events.ts`: 6 etkinliğin tipli verisi.
-- `src/utils/filter-events.ts`: arama, kategori filtresi ve id ile bulma fonksiyonları.
-- `public/`: olduğu gibi kopyalanan dosyalar (afiş, favicon).
+## Setup
+
+```bash
+npm install
+```
+
+Copy `.env.example` to `.env`:
+
+```
+VITE_API_BASE_URL=http://localhost:3000
+```
+
+The backend must be running (see the root `README.md`). Then:
+
+```bash
+npm run dev    # http://localhost:5173
+```
+
+> Vite only exposes variables that start with `VITE_`. Restart the dev server after editing `.env`.
+
+## Structure
+
+- `src/api/client.ts`: shared Axios instance (base URL from `.env`, adds the `Authorization: Bearer` header) and `getErrorMessage`
+- `src/api/event-service.ts`: event API calls
+- `src/api/auth-service.ts`: register, login and current-user calls
+- `src/context/AuthContext.tsx`: signed-in user and token handling
+- `src/context/EventsContext.tsx`: event list state (loading, error, search, category) and add / update / delete
+- `src/components/ProtectedRoute.tsx`: redirects signed-out users to `/login`
+- `src/pages/`: page components
+- `src/utils/format-date.ts`: converts dates between the API format (`DD-MM-YYYY`) and `<input type="date">`
+- `src/types/`: shared TypeScript types
+
+## Routes
+
+`/`, `/events`, `/events/:id`, `/login`, `/register`, `/forgot-password`,
+`/admin`, `/admin/new`, `/admin/:id/edit` (the last three require sign-in).

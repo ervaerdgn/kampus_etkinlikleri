@@ -20,8 +20,12 @@ The API runs at `http://localhost:3000`.
 | `MONGODB_URI` | MongoDB connection string |
 | `JWT_SECRET` | Secret key used to sign JWT tokens (required) |
 | `JWT_EXPIRES_IN` | Token expiration duration (e.g., `1h`) |
-
+| `CORS_ORIGIN` | The only origin allowed to call the API (e.g., `http://localhost:5173`) |
 Copy `.env.example` to `.env` and fill in your own values. Never commit your real MongoDB URI or `JWT_SECRET` to the repository.
+## CORS
+
+The API accepts cross-origin requests only from the origin set in `CORS_ORIGIN`.
+If the variable is missing, all cross-origin requests are rejected.
 
 ## Authentication & Authorization
 

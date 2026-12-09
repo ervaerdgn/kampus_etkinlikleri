@@ -10,6 +10,7 @@ import type { CampusEvent } from "../types/campus-event";
 import Header from "../components/layout/Header";
 import Navigation from "../components/layout/Navigation";
 
+
 function toInputDate(date: string): string {
   if (/^\d{2}-\d{2}-\d{4}$/.test(date)) {
     const [day, month, year] = date.split("-");
@@ -82,7 +83,7 @@ function EditEventPage() {
         <h2 className="bolum-baslik">Etkinlik Güncelle</h2>
 
         {loading ? (
-          <p>Yükleniyor...</p>
+          <p>Yükleniyor…</p>
         ) : error ? (
           <p role="alert">{error}</p>
         ) : !event ? (
@@ -90,9 +91,13 @@ function EditEventPage() {
         ) : !isOwner ? (
           <div className="kart">
             <p role="alert" style={{ color: "#b91c1c", marginBottom: "1rem" }}>
-              Bu etkinliği düzenleme yetkiniz yok.
+              Bu etkinlik size ait değil.
             </p>
-            <Link to="/admin" className="buton" style={{ textDecoration: "none" }}>
+            <Link
+              to="/admin"
+              className="buton"
+              style={{ textDecoration: "none", color: "#ffffff" }}
+            >
               Yönetim paneline dön
             </Link>
           </div>

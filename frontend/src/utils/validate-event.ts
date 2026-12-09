@@ -26,7 +26,7 @@ export function validateEvent(data: EventFormData): EventFormErrors {
   }
 
   const capacity = Number(data.capacity);
-  if (!data.capacity.trim() || !Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
+if (!String(data.capacity).trim() || !Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
     errors.capacity = "1 ile 1000 arası tam sayı olmalı.";
   }
 

@@ -110,7 +110,7 @@ export default function EventDetailPage() {
                 <Link
                   to={`/admin/${event._id}/edit`}
                   className="buton"
-                  style={{ textDecoration: "none" }}
+                  style={{ textDecoration: "none", color: "#ffffff" }}
                 >
                   Bu etkinliği güncelle
                 </Link>
