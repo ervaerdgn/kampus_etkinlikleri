@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
 import Header from "../components/layout/Header";
 import Navigation from "../components/layout/Navigation";
+import { useAuth } from "../context/AuthContext";
+import { getErrorMessage } from "../api/client";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
@@ -9,11 +12,15 @@ function LoginPage() {
 
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
+  const { login } = useAuth();
   const navigate = useNavigate();
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
+    setFormError("");
     let isValid = true;
 
     if (!email.includes("@") || !email.includes(".")) {
@@ -30,8 +37,20 @@ function LoginPage() {
       setPasswordError("");
     }
 
-    if (isValid) {
+    if (!isValid) return;
+
+    setSubmitting(true);
+    try {
+      await login(email, password);
       navigate("/admin");
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 401) {
+        setFormError("E-posta ya da şifre hatalı.");
+      } else {
+        setFormError(getErrorMessage(err));
+      }
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -44,24 +63,41 @@ function LoginPage() {
 
       <div style={{ maxWidth: "500px", margin: "2rem auto", padding: "0 1rem" }}>
         <form onSubmit={handleLogin} className="kart" noValidate>
-          
+          {formError && (
+            <p
+              role="alert"
+              style={{
+                color: "#b91c1c",
+                backgroundColor: "#fef2f2",
+                border: "1px solid #f87171",
+                borderRadius: "6px",
+                padding: "0.75rem",
+                marginBottom: "1rem",
+              }}
+            >
+              {formError}
+            </p>
+          )}
+
           <div className="alan">
-            <label>E-posta</label>
-            <input 
-              type="text" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
+            <label htmlFor="email">E-posta</label>
+            <input
+              id="email"
+              type="text"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className={emailError ? "hata" : ""}
             />
             {emailError && <span className="alan-hata">{emailError}</span>}
           </div>
 
           <div className="alan">
-            <label>Şifre</label>
-            <input 
-              type="password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
+            <label htmlFor="password">Şifre</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className={passwordError ? "hata" : ""}
             />
             {passwordError && <span className="alan-hata">{passwordError}</span>}
@@ -73,7 +109,9 @@ function LoginPage() {
             </Link>
           </div>
 
-          <button type="submit" style={{ width: "100%" }}>Giriş yap</button>
+          <button type="submit" disabled={submitting} style={{ width: "100%" }}>
+            {submitting ? "Giriş yapılıyor..." : "Giriş yap"}
+          </button>
         </form>
 
         <p style={{ marginTop: "1.5rem", textAlign: "center" }}>
