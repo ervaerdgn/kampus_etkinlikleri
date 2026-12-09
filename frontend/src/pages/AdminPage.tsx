@@ -40,7 +40,7 @@ function AdminPage() {
           </thead>
           <tbody>
             {events.map((event) => (
-              <tr key={event.id}>
+              <tr key={event._id}>
                 <td data-baslik="Etkinlik" style={{ fontWeight: "bold" }}>
                   {event.title}
                 </td>
@@ -48,7 +48,7 @@ function AdminPage() {
                 <td data-baslik="Kategori">{event.category}</td>
                 <td className="islemler" data-baslik="İşlemler">
                   <Link
-                    to={`/admin/${event.id}/edit`}
+                    to={`/admin/${event._id}/edit`}
                     className="buton"
                     style={{ textDecoration: "none" }}
                   >
@@ -57,7 +57,7 @@ function AdminPage() {
                   <button
                     type="button"
                     className="buton buton-sil"
-                    onClick={() => handleDelete(event.id, event.title)}
+                    onClick={() => handleDelete(event._id, event.title)}
                   >
                     Sil
                   </button>

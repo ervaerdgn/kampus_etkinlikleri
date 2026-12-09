@@ -17,7 +17,7 @@ function EventCard({ event }: Props) {
       <p>Kontenjan: {event.capacity} kişi</p>
       <p>{event.description}</p>
      
-      <Link to={`/events/${event.id}`}>Detayları gör &rarr;</Link>
+      <Link to={`/events/${event._id}`}>Detayları gör &rarr;</Link>
     </article>
   );
 }

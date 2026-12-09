@@ -15,7 +15,7 @@ function EventList({ events, emptyText = "Etkinlik bulunamadı." }: Props) {
   return (
     <div className="etkinlik-kapsayici">
       {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+        <EventCard key={event._id} event={event} />
       ))}
     </div>
   );

@@ -9,7 +9,7 @@ import NotFoundPage from "./NotFoundPage";
 function EventDetailPage() {
   const { id } = useParams();
   const { events } = useEvents();
-  const event = events.find((e) => e.id === id);
+  const event = events.find((e) => e._id === id);
 
   if (!event) return <NotFoundPage />;
 

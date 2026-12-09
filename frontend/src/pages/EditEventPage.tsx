@@ -11,7 +11,7 @@ function EditEventPage() {
   const { events, updateEvent } = useEvents();
   const navigate = useNavigate();
 
-  const event = events.find((e) => e.id === id);
+  const event = events.find((e) => e._id === id);
 
   if (!event) {
     return <NotFoundPage />;
@@ -29,7 +29,7 @@ function EditEventPage() {
 
   function handleSubmit(data: EventFormData) {
     if (!event) return;
-    updateEvent(event.id, data);
+    updateEvent(event._id, data);
     navigate("/admin");
   }
 

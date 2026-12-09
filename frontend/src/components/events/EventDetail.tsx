@@ -32,7 +32,7 @@ function EventDetail({ event }: Props) {
           </dl>
           <div className="butonlar">
             <Link className="buton" to="/events">&larr; Listeye dön</Link>
-            <Link className="buton" to={`/admin/${event.id}/edit`}>Bu etkinliği güncelle</Link>
+            <Link className="buton" to={`/admin/${event._id}/edit`}>Bu etkinliği güncelle</Link>
           </div>
         </div>
       </div>

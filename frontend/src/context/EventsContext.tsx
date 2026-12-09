@@ -26,7 +26,7 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
 
   function addEvent(data: EventFormData) {
     const newEvent = {
-      id: "event-" + Date.now(),
+      _id: "event-" + Date.now(),
       title: data.title,
       category: data.category,
       date: data.date,
@@ -42,7 +42,7 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
   function updateEvent(id: string, data: EventFormData) {
     setEvents((prev) =>
       prev.map((e) =>
-        e.id === id
+        e._id === id
           ? ({
               ...e,
               title: data.title,
@@ -59,7 +59,7 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
   }
 
   function deleteEvent(id: string) {
-    setEvents((prev) => prev.filter((e) => e.id !== id));
+    setEvents((prev) => prev.filter((e) => e._id !== id));
   }
 
   return (
