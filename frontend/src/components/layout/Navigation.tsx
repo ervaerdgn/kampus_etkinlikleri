@@ -1,20 +1,56 @@
-import { NavLink } from 'react-router-dom';
-
-const menu = [
-  { to: "/", label: "Ana Sayfa" },
-  { to: "/events", label: "Etkinlikler" },
-  { to: "/admin", label: "Yönetim" },
-  { to: "/login", label: "Giriş" }
-];
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 function Navigation() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
+
   return (
-    <nav>
-      {menu.map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === "/"}>
-          {item.label}
-        </NavLink>
-      ))}
+    <nav style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem" }}>
+      <NavLink to="/" end>
+        Ana Sayfa
+      </NavLink>
+      <NavLink to="/events">Etkinlikler</NavLink>
+
+      {user ? (
+        <>
+          <NavLink to="/admin">Yönetim</NavLink>
+          <span
+            style={{
+              marginLeft: "auto",
+              color: "#ffffff",
+              fontWeight: 600,
+              padding: "0.4rem 0.5rem",
+            }}
+          >
+            {user.name}
+          </span>
+          <button
+            type="button"
+            onClick={handleLogout}
+            style={{
+              backgroundColor: "rgba(255, 255, 255, 0.2)",
+              color: "#ffffff",
+              border: "1px solid rgba(255, 255, 255, 0.5)",
+              borderRadius: "6px",
+              padding: "0.4rem 0.8rem",
+              cursor: "pointer",
+            }}
+          >
+            Çıkış
+          </button>
+        </>
+      ) : (
+        <>
+          <NavLink to="/login">Giriş</NavLink>
+          <NavLink to="/register">Kayıt</NavLink>
+        </>
+      )}
     </nav>
   );
 }
