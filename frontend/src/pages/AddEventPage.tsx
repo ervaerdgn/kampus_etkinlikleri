@@ -9,8 +9,8 @@ function AddEventPage() {
   const { addEvent } = useEvents();
   const navigate = useNavigate();
 
-  function handleSubmit(data: EventFormData) {
-    addEvent(data);
+  async function handleSubmit(data: EventFormData) {
+    await addEvent(data);
     navigate("/admin");
   }
 

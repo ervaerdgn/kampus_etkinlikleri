@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import type { EventFormData } from "../../context/EventsContext";
 import { validateEvent, type EventFormErrors } from "../../utils/validate-event";
+import { getErrorMessage } from "../../api/client";
 
 interface Props {
   initialValues?: EventFormData;
-  onSubmit: (data: EventFormData) => void;
+  onSubmit: (data: EventFormData) => Promise<void> | void;
   submitText: string;
 }
 
@@ -23,6 +24,8 @@ const categories = ["Seminer", "Atölye", "Söyleşi", "Yarışma"];
 function EventForm({ initialValues = defaultValues, onSubmit, submitText }: Props) {
   const [formData, setFormData] = useState<EventFormData>(initialValues);
   const [errors, setErrors] = useState<EventFormErrors>({});
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -31,18 +34,44 @@ function EventForm({ initialValues = defaultValues, onSubmit, submitText }: Prop
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
+
+    setFormError("");
     const found = validateEvent(formData);
     setErrors(found);
 
-    if (Object.keys(found).length === 0) {
-      onSubmit(formData);
+    if (Object.keys(found).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await onSubmit(formData);
+    } catch (err) {
+      setFormError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="kart" noValidate>
+      {formError && (
+        <p
+          role="alert"
+          style={{
+            color: "#b91c1c",
+            backgroundColor: "#fef2f2",
+            border: "1px solid #f87171",
+            borderRadius: "6px",
+            padding: "0.75rem",
+            marginBottom: "1rem",
+          }}
+        >
+          {formError}
+        </p>
+      )}
+
       <div className="alan">
         <label htmlFor="title">Etkinlik Başlığı</label>
         <input
@@ -140,7 +169,9 @@ function EventForm({ initialValues = defaultValues, onSubmit, submitText }: Prop
         {errors.description && <span className="hata-metni">{errors.description}</span>}
       </div>
 
-      <button type="submit">{submitText}</button>
+      <button type="submit" disabled={submitting}>
+        {submitting ? "Gönderiliyor..." : submitText}
+      </button>
     </form>
   );
 }
