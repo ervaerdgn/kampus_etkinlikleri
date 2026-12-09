@@ -1,24 +1,26 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { isAxiosError } from 'axios';
-import * as authService from '../api/auth-service';
-import type { User } from '../types/user';
 
-interface AuthContextValue {
+import {
+  createContext, useContext, useEffect, useState, type ReactNode,
+} from "react";
+import * as authService from "../api/auth-service";
+import { TOKEN_KEY, getStatus } from "../api/client";
+import type { User } from "../types/user";
+
+type AuthContextValue = {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
-}
+};
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true); // sayfa açılırken token kontrol ediliyor
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
+    if (!localStorage.getItem(TOKEN_KEY)) {
       setLoading(false);
       return;
     }
@@ -26,22 +28,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .getCurrentUser()
       .then(setUser)
       .catch((err) => {
-        // Sadece 401'de token'ı sil (süresi dolmuş). Backend kapalıysa silme.
-        if (isAxiosError(err) && err.response?.status === 401) {
-          localStorage.removeItem('token');
+        if (getStatus(err) === 401) {
+          localStorage.removeItem(TOKEN_KEY); 
         }
       })
       .finally(() => setLoading(false));
   }, []);
 
   async function login(email: string, password: string) {
-    const { token, user } = await authService.login({ email, password });
-    localStorage.setItem('token', token);
+    const { token, user } = await authService.login(email, password);
+    localStorage.setItem(TOKEN_KEY, token);
     setUser(user);
   }
 
   function logout() {
-    localStorage.removeItem('token');
+    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
   }
 
@@ -53,7 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAuth() {
-  const value = useContext(AuthContext);
-  if (value === null) throw new Error('Provider yok');
-  return value;
-} 
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth AuthProvider içinde kullanılmalı");
+  return ctx;
+}

@@ -3,14 +3,17 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { BrowserRouter } from 'react-router-dom';
-import { EventsProvider } from './context/EventsContext'; 
+import { AuthProvider } from './context/AuthContext';
+import { EventsProvider } from './context/EventsContext';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <EventsProvider>
-        <App />
-      </EventsProvider>
+      <AuthProvider>
+        <EventsProvider>
+          <App />
+        </EventsProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );
